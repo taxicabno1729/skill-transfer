@@ -244,7 +244,7 @@ All warnings and errors use the structured `ConversionWarning` dataclass so they
 ## Project Structure
 
 ```
-skilltransfer/
+repo-root/
 ├── pyproject.toml
 ├── src/
 │   └── skilltransfer/
@@ -265,12 +265,7 @@ skilltransfer/
 └── tests/
     ├── conftest.py                 # Shared fixtures, sample skill files
     ├── fixtures/                   # Reference skill files per platform
-    │   ├── claude_code/
-    │   ├── gemini_cli/
-    │   ├── codex/
-    │   ├── opencode/
-    │   ├── grok_cli/
-    │   └── kimi/
+    │   └── claude_code/
     ├── snapshots/                  # Golden output files per platform
     ├── unit/
     │   ├── test_ir.py

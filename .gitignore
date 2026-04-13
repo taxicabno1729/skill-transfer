@@ -2,10 +2,8 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.venv/
+.uv-cache/
+src/*.egg-info/
 
 converted/
-
-skilltransfer/.venv/
-skilltransfer/.uv-cache/
-skilltransfer/.pytest_cache/
-skilltransfer/src/*.egg-info/

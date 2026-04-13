@@ -1,24 +1,134 @@
 # skill-transfer
 
-Tools and reference material for migrating skills between coding assistant platforms.
+`skilltransfer` is a Python CLI for discovering, converting, and installing skills across coding assistant platforms.
 
-## Layout
+It uses a shared intermediate representation and adapter-based pipeline:
 
-- `skilltransfer/` - Python CLI for discovering, converting, and installing skills across platforms
-- `docs/` - design notes and plans
-- `terminal-skill-transfer/` - supporting curriculum and training material
-- `converted/` - generated conversion output for local use (ignored by git)
+`discover -> parse -> convert -> install`
 
-## Getting Started
+## Supported platforms
 
-From the Python package directory:
+- `claude-code`
+- `gemini-cli`
+- `codex`
+- `opencode`
+- `grok-cli`
+- `kimi`
+
+## Requirements
+
+- Python `>=3.10`
+- `uv` for local development and test runs
+
+## Quickstart
+
+Run from the repository root:
 
 ```bash
-cd skilltransfer
 uv run skilltransfer --version
+uv run skilltransfer list-platforms
+```
+
+Discover skills:
+
+```bash
+uv run skilltransfer discover tests/fixtures/claude_code
+```
+
+Convert one skill:
+
+```bash
+uv run skilltransfer convert tests/fixtures/claude_code/simple/SKILL.md --target gemini-cli
+```
+
+By default, converted output is written under `.skilltransfer/output/<target>/<skill-name>/`.
+
+Install one skill:
+
+```bash
+uv run skilltransfer install tests/fixtures/claude_code/simple/SKILL.md --target codex --target-dir /tmp/st-install/codex/simple-skill
+```
+
+Batch install all skills in a source directory:
+
+```bash
+uv run skilltransfer install --all --source-dir tests/fixtures/claude_code --target opencode --target-dir /tmp/st-install/opencode
+```
+
+## Command reference
+
+### `discover`
+
+```bash
+skilltransfer discover <path> [--platform <name>]
+```
+
+- Auto-detects the source platform when `--platform` is omitted.
+- Prints discovered entry files.
+
+### `convert`
+
+```bash
+skilltransfer convert <skill_path> --target <platform> [--output <dir>] [--source-platform <platform>]
+```
+
+- Parses the source skill into the shared IR.
+- Renders output files for the target platform.
+- Writes them to `--output` or `.skilltransfer/output/<target>/<skill-name>/`.
+
+### `install`
+
+```bash
+skilltransfer install <skill_path> --target <platform> [--target-dir <dir>] [--force] [--source-platform <platform>]
+```
+
+- Converts and installs a single skill.
+- Refuses conflicting installs unless `--force` is provided.
+
+### `install --all`
+
+```bash
+skilltransfer install --all --source-dir <dir> --target <platform> [--target-dir <dir>] [--force] [--source-platform <platform>]
+```
+
+- Discovers and installs every skill from the source directory.
+
+### `list-platforms`
+
+```bash
+skilltransfer list-platforms
+```
+
+- Prints all supported platforms and their default skill directories.
+
+## Development
+
+Run tests:
+
+```bash
 UV_CACHE_DIR=.uv-cache uv run --extra dev pytest -q
 ```
 
-## Notes
+Run snapshot tests only:
 
-This repository is organized with the repo root at the top level and the Python package living in `skilltransfer/`.
+```bash
+UV_CACHE_DIR=.uv-cache uv run --extra dev pytest tests/test_snapshots.py -q
+```
+
+## Repository layout
+
+```text
+src/skilltransfer/
+  adapters/
+  cli.py
+  discovery.py
+  installer.py
+  ir.py
+tests/
+  fixtures/
+  integration/
+  snapshots/
+  unit/
+docs/
+  superpowers/
+```
